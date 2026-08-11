@@ -1,0 +1,70 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: layered-social-db
+    environment:
+      POSTGRES_DB: socialnetwork
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: adminpassword
+    ports:
+      - "5432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U admin -d socialnetwork"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  redis:
+    image: redis:7-alpine
+    container_name: layered-social-redis
+    command: redis-server --save 60 1 --loglevel warning
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - backend
+
+  # Postgres GUI — http://localhost:8082, connect using System=PostgreSQL,
+  # Server=db, Username=admin, Password=adminpassword, Database=socialnetwork
+  adminer:
+    image: adminer:latest
+    container_name: layered-social-adminer
+    ports:
+      - "8082:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - backend
+
+  # Redis GUI — http://localhost:8081, pre-wired to the redis service above
+  redis-commander:
+    image: rediscommander/redis-commander:latest
+    container_name: layered-social-redis-commander
+    environment:
+      - REDIS_HOSTS=local:redis:6379
+    ports:
+      - "8081:8081"
+    depends_on:
+      redis:
+        condition: service_healthy
+    networks:
+      - backend
+
+volumes:
+  db-data:
+  redis-data:
+
+networks:
+  backend:
+    driver: bridge

@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(gofmt -w internal/platform/cache/cache.go internal/platform/mailer/mailer.go)",
+      "Bash(echo \"exit: $?\")",
+      "Bash(rm -f /tmp/layered-social-api)",
+      "Bash(echo \"build: $?\")",
+      "Bash(echo \"vet: $?\")",
+      "Bash(go mod *)",
+      "Bash(echo \"tidy: $?\")",
+      "Bash(git -C /Users/moizusman/code/tiago-udemy/social status --porcelain)"
+    ]
+  }
+}
